@@ -1,0 +1,19 @@
+services:
+  redis:
+    image: redis:7-alpine
+  api:
+    build: .
+    ports: ["8000:8000"]
+    environment: &env
+      REDIS_URL: redis://redis:6379/0
+      ADSTUDIO_PROVIDER: ${ADSTUDIO_PROVIDER:-mock}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    volumes: ["./outputs:/app/outputs"]
+    depends_on: [redis]
+  ui:
+    build: .
+    command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501
+    ports: ["8501:8501"]
+    environment: *env
+    volumes: ["./outputs:/app/outputs"]
+    depends_on: [redis]
